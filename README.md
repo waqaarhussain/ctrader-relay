@@ -2,7 +2,7 @@
 
 Ubuntu relay for Waqaar's Telegram copier running in cTrader Cloud. The cBot executes on cTrader Cloud; the small relay stays running on your VPS. No cTrader installation on Ubuntu is needed.
 
-Experimental cloud build **1.025**. Keep the working local v1.023 cBot as your fallback. Trading is disabled by default in the cloud build.
+Experimental cloud build **1.026**. Keep the working local v1.023 cBot as your fallback. Trading is disabled by default in the cloud build.
 
 ## Install on Ubuntu
 
@@ -29,7 +29,7 @@ If another service already uses port 80, the installer keeps it running and asks
 
 ## Connect cTrader Cloud
 
-1. Download [Waqaar_Cloud_Relay_v1_025.algo](cbot/Waqaar_Cloud_Relay_v1_025.algo?raw=true) and open it in cTrader.
+1. Download [Waqaar_cTrader_CLOUD_VPS_RELAY_v1_026.algo](cbot/Waqaar_cTrader_CLOUD_VPS_RELAY_v1_026.algo?raw=true) and open it in cTrader.
 2. Choose **In the cloud**.
 3. Copy the **Relay URL** and **Relay access key** printed by the installer into the cBot inputs.
 4. Leave **Connection test only = Yes**, then start the bot.
@@ -51,7 +51,21 @@ Before enabling execution:
 
 Original trade settings are retained: pip sizes, money per pip, risk/commission sizing, TP handling, emergency SL buffer, symbol mapping, opposite positions, add-ons and TV SL moves. MARKET BUY, MARKET SELL, BUY LIMIT, SELL LIMIT and the original key-value/JSON/legacy message formats remain supported. The confirmation date/time line remains ignored.
 
-The difference from the private 1.024 package is credential handling and GitHub installation. Version 1.025 requires no dashboard token embedded in its cBot. It uses the same relay-state schema and trade logic.
+### SL buffers in version 1.026
+
+- `InpEmergencySlBufferPipsFxJpy`: **1 pip** by default.
+- `InpEmergencySlBufferPipsXau`: **5 pips** by default, including XAUJPY.
+- `InpUseEmergencySlBuffer` remains the master switch for both.
+
+XAUJPY is selected as gold before any normal JPY rule. Its price distance uses the separate `InpXauJpyPipSize`, not `InpJpyPipSize`. Buffer conversion uses broker asset metadata, including symbols such as `XAUJPYm`. Other non-XAU symbols use the FX/JPY buffer input with their own configured pip size.
+
+With the retained pip defaults: EURUSD buffer = 1 × 0.0001 = 0.0001; USDJPY = 1 × 0.01 = 0.01; XAUUSD = 5 × 0.10 = 0.50; XAUJPY = 5 × 10.0 = 50.0. Changing a pip-size input changes the corresponding price distance.
+
+Buy stops are buffered downward and sell stops upward. The selection is shared by entry, pending-order and TV SL-move paths. TP and sizing routes are preserved. Broker price normalization still applies.
+
+The old single `InpEmergencySlBufferPips` input has been replaced. Check both new inputs after importing an old preset. Existing stops are not automatically rewritten just by loading the new version; the buffer applies when the bot places an order or processes a subsequent SL move.
+
+This update only requires replacing the cloud cBot. The running VPS relay service does not need reinstalling for the split-buffer change. Protocol and persistent-state schema are unchanged. The public cBot still contains no saved dashboard or Telegram tokens.
 
 ## Logs and connection details
 

@@ -1,4 +1,4 @@
-// Waqaar Cloud Relay v1.025, experimental transport variant of the saved v1.023 cBot.
+// Waqaar cTrader CLOUD / VPS RELAY v1.026. Separate FX/JPY and XAU SL buffers.
 // Cloud trading is OFF by default. See README before enabling execution.
 // Original trade defaults retained. Credentials are configured privately on the Ubuntu relay.
 using System;
@@ -54,8 +54,10 @@ public bool InpRejectDuplicateId { get; set; }
 public bool InpAutoGenerateMissingTradeId { get; set; }
 [Parameter("InpUseEmergencySlBuffer", Group = "1A. TV Prices / Emergency SL", DefaultValue = true)]
 public bool InpUseEmergencySlBuffer { get; set; }
-[Parameter("InpEmergencySlBufferPips", Group = "1A. TV Prices / Emergency SL", DefaultValue = 10.0)]
-public double InpEmergencySlBufferPips { get; set; }
+[Parameter("FX/JPY SL buffer (pips)", Group = "1A. TV Prices / Emergency SL", DefaultValue = 1.0)]
+public double InpEmergencySlBufferPipsFxJpy { get; set; }
+[Parameter("XAU SL buffer (pips)", Group = "1A. TV Prices / Emergency SL", DefaultValue = 5.0)]
+public double InpEmergencySlBufferPipsXau { get; set; }
 [Parameter("InpBrokerSymbolPrefix", Group = "1B. Symbol Mapping", DefaultValue = "")]
 public string InpBrokerSymbolPrefix { get; set; }
 [Parameter("InpBrokerSymbolSuffix", Group = "1B. Symbol Mapping", DefaultValue = "")]
@@ -149,7 +151,7 @@ protected override void OnStart() {
     if (!InpPersistTrackedTrades) { Log("CLOUD SETUP: InpPersistTrackedTrades must be true. Cloud state is stored on the relay."); Stop(); return; }
     // Telegram credentials live on the relay. Preserve the original input for compatibility.
     InpReaderBotToken = "RELAY";
-    Log("Waqaar Cloud Relay v1.025 EXPERIMENTAL. Connection test only=" + InpCloudTestOnly + ". No native HTTP; persistent state uses the relay.");
+    Log("Waqaar Cloud Relay v1.026 EXPERIMENTAL. Connection test only=" + InpCloudTestOnly + ". No native HTTP; persistent state uses the relay.");
     Timer.Start(TimeSpan.FromSeconds(1)); CloudConnect();
 }
 void CloudConnect() {
@@ -471,6 +473,8 @@ public static class PortMath {
     public static double Pip(string name, double fx, double jpy, double xaujpy, double xau, double xag, double exotic) {
         var s = SignalCodec.Core(name); if (s == "XAUJPY") return xaujpy; if (s.EndsWith("JPY")) return jpy; if (s.Contains("XAU")) return xau; if (s.Contains("XAG")) return xag; return s.Length == 6 ? fx : exotic;
     }
+    // XAUJPY is gold for buffer selection; its own configured pip unit is resolved separately.
+    public static double SlBufferPips(string name, string baseAsset, double fxJpy, double xau) => SignalCodec.Upper(baseAsset) == "XAU" || SignalCodec.Core(name).Contains("XAU") ? xau : fxJpy;
     public static double BufferedSl(double sl, int dir, double pip, bool enabled, double amount) => sl - dir * (enabled ? Math.Max(0, amount) * pip : 0);
     public static double NormalizeDown(double lots, double min, double max, double step) {
         if (!SignalCodec.Positive(lots) || lots < min) return 0; if (max > 0) lots = Math.Min(lots, max);
@@ -557,7 +561,9 @@ double ReportPip(Symbol s) {
     return Pip(s);
 }
 double Price(Symbol s, double price) => PortMath.RoundPrice(price, s.TickSize > 0 ? s.TickSize : Math.Pow(10, -s.Digits), s.Digits);
-double BrokerSl(Symbol s, int dir, double sl) => Price(s, PortMath.BufferedSl(sl, dir, Pip(s), InpUseEmergencySlBuffer, InpEmergencySlBufferPips));
+double EmergencySlBufferPipsForSymbol(Symbol s) => PortMath.SlBufferPips(SanitizedSymbol(s.Name), s.BaseAsset.Name, InpEmergencySlBufferPipsFxJpy, InpEmergencySlBufferPipsXau);
+// The metadata-aware pip resolver handles XAUJPY and broker suffixes before ordinary JPY.
+double BrokerSl(Symbol s, int dir, double sl) => Price(s, PortMath.BufferedSl(sl, dir, ReportPip(s), InpUseEmergencySlBuffer, EmergencySlBufferPipsForSymbol(s)));
 double ConvertMoney(double amount, string from, string to) {
     if (amount == 0 || SignalCodec.Upper(from) == SignalCodec.Upper(to)) return amount;
     double result = AssetConverter.Convert(amount, from, to);
@@ -912,7 +918,7 @@ bool ProcessMessage(string text, bool allowRetry, bool notify) {
 void StartExecutor() {
     // A netted account cannot reproduce independent opposite-side positions.
     if (Account.AccountType.ToString().IndexOf("Nett", StringComparison.OrdinalIgnoreCase) >= 0) { Log("Use a hedging account to preserve opposite positions and independent add-ons. This netted account has not been enabled for trading."); Stop(); return; }
-    if (InpEmergencySlBufferPips < 0 || double.IsNaN(InpEmergencySlBufferPips) || double.IsInfinity(InpEmergencySlBufferPips) || new[] { InpFxPipSize, InpJpyPipSize, InpXauJpyPipSize, InpXauPipSize, InpXagPipSize, InpExoticPipSize }.Any(x => !Pos(x))) { Log("Invalid configured pip size or emergency SL buffer."); Stop(); return; }
+    if (new[] { InpEmergencySlBufferPipsFxJpy, InpEmergencySlBufferPipsXau }.Any(x => x < 0 || double.IsNaN(x) || double.IsInfinity(x)) || new[] { InpFxPipSize, InpJpyPipSize, InpXauJpyPipSize, InpXauPipSize, InpXagPipSize, InpExoticPipSize }.Any(x => !Pos(x))) { Log("Invalid configured pip size or emergency SL buffer."); Stop(); return; }
     _ready = true;
     Positions.Closed += OnPositionClosed;
     PendingOrders.Filled += OnPendingFilled;
@@ -921,8 +927,8 @@ void StartExecutor() {
     Log("Telegram reader: mode=" + InpSignalSourceMode + " token=" + (string.IsNullOrWhiteSpace(InpReaderBotToken) ? "MISSING" : "configured") + " chat_filter=" + InpChatId + " skip_old=" + InpSkipOldUpdatesOnStart + " poll_seconds=" + InpPollSeconds + " updates=message+channel_post");
     if (InpSkipOldUpdatesOnStart && InpSignalSourceMode == SignalSourceMode.TvAlerts) SkipOldUpdates();
     Timer.Start(TimeSpan.FromSeconds(1));
-    Log("Waqaar TV Telegram Cloud Relay cBot v1.025 started. Account currency=" + Account.Asset.Name + "; mode=" + InpLotMode + "; configured SL buffer=" + F(InpEmergencySlBufferPips, 2) + " pips.");
-    Log("Magic number is represented by cTrader label prefix " + OwnPrefix + ". No local rollover timer; exits follow TV and broker protections as in MT5 v1.023.");
+    Log("Waqaar TV Telegram Cloud Relay cBot v1.026 started. Account currency=" + Account.Asset.Name + "; mode=" + InpLotMode + "; SL buffer FX/JPY=" + F(InpEmergencySlBufferPipsFxJpy, 2) + " pips; XAU (including XAUJPY)=" + F(InpEmergencySlBufferPipsXau, 2) + " pips, using each symbol's configured pip size.");
+    Log("Magic number is represented by cTrader label prefix " + OwnPrefix + ". No local rollover timer; exits follow TV and broker protections as in MT5 v1.026.");
     if (string.IsNullOrWhiteSpace(InpReaderBotToken)) Log("Set InpReaderBotToken before starting live Telegram execution.");
     Heartbeat(); SendPositions(); _lastHeartbeat = _lastPositions = Now;
 }

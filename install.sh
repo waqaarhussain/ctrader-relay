@@ -21,7 +21,7 @@ c=json.loads(Path('/etc/waqaar-cloud-relay/config.json').read_text())
 if c.get('public_ip'): print('Relay URL: wss://'+c['public_ip']+':25345')
 print('Relay access key: '+c['relay_key'])
 print('Connection test only: Yes')
-print('cBot: https://raw.githubusercontent.com/waqaarhussain/ctrader-relay/main/cbot/Waqaar_Cloud_Relay_v1_025.algo')
+print('cBot: https://raw.githubusercontent.com/waqaarhussain/ctrader-relay/main/cbot/Waqaar_cTrader_CLOUD_VPS_RELAY_v1_026.algo')
 PY
     systemctl --no-pager --full status waqaar-cloud-relay.service || true
     return 0
@@ -49,6 +49,6 @@ PY
   bash "$stage/source/relay/install-ubuntu.sh" </dev/tty
   echo
   echo 'Install this cBot on your PC, then choose In the cloud:'
-  echo 'https://raw.githubusercontent.com/waqaarhussain/ctrader-relay/main/cbot/Waqaar_Cloud_Relay_v1_025.algo'
+  echo 'https://raw.githubusercontent.com/waqaarhussain/ctrader-relay/main/cbot/Waqaar_cTrader_CLOUD_VPS_RELAY_v1_026.algo'
 }
 main "$@"

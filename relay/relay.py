@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Private TLS WebSocket relay for Waqaar Cloud Relay v1.024.
+"""Private TLS WebSocket relay for Waqaar Cloud Relay v1.026.
 No order execution occurs here. Only one authenticated cBot connection is allowed.
 """
 import asyncio

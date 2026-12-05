@@ -1,10 +1,14 @@
-# Validation, 5 December 2026
+# Validation, 5 December 2026, release 1.026
 
-Release 1.025 changes installation and credential handling from the private 1.024 transport build. The Telegram and dashboard tokens are configured privately on Ubuntu. No credentials are embedded in the published cBot.
+This release splits the emergency SL buffer into FX/JPY (default 1 configured pip) and XAU (default 5 configured pips), with XAUJPY using the XAU amount and its separate configured pip size. Broker metadata resolves the price unit before ordinary JPY rules. Other order, TP and sizing methods are unchanged.
 
-- Release build against cTrader.Automate 1.0.21, targeting .NET 6, with .NET SDK 8.0.428: zero warnings/errors.
-- 641 automated C# checks against the saved local v1.023 implementation: message parsing and fields, pip/risk/money-per-pip helpers, original input groups/defaults, safe test-mode default, per-update IDs and Unicode channel-post envelopes. The dashboard-token default is intentionally blank in this public build; other original defaults are retained.
-- 15 relay tests passed with websockets 14.2, including TLS authentication/reconnect, exclusive lease, malformed frames, durable state/claims, dashboard outbox/retry/dedupe, Telegram polling, non-consuming probes and server-side dashboard credentials overriding stale/blank client values.
-- Installer Bash syntax and Python syntax checked. Publication files scanned to exclude the prior saved dashboard token.
+- Both local and cloud cBots compiled in Release with zero warnings/errors, using cTrader.Automate 1.0.21 and .NET SDK 8.0.428 targeting .NET 6.
+- 85 numeric/default checks exercised the actual buffer, asset-aware unit resolver and price normalizer methods from the local and cloud sources, with deterministic symbol metadata. Cases include FX, JPY, XAUUSD, XAUJPY, broker suffixes, a gold alias, buy/sell directions, custom XAUJPY pip size, zero buffers and the disabled master switch.
+- The repository's cloud-only test project independently runs 60 checks against the current production methods, extracted at test time. This includes input defaults and removal of the old single buffer field.
+- 57 numeric checks exercised the MT5 buffer functions in a portable harness. This is not full MetaEditor compilation; MetaEditor is unavailable in the workspace.
+- Source comparisons verified unchanged sizing, TP, entry/limit execution, SL-move, add-on, close and alert-parser bodies, and unchanged persistent-state keys.
+- Relay transport tests and Bash/Python syntax checks remain part of CI. No real orders are sent by tests.
 
-The relay's HTTP responses in tests are fixtures. TLS tests use a local test certificate and a Python WebSocket client. No live trades, actual Telegram signals/notifications, public certificate issuance or installation on the user's VPS were performed. cTrader's native WebSocket client and its actual cloud runtime still need the connection test described in README.md.
+The relay predecessor was also checked for TLS authentication/reconnect, exclusive reader lease, durable state/claims, dashboard queuing/retry and private server-side credentials. Those transport and credential routes are unchanged by this release.
+
+No live trades, actual Telegram signals/notifications, public certificate issuance or installation on the user's VPS were performed. cTrader Cloud connectivity and live broker execution still require testing on the actual account. The running relay service does not need reinstalling for this cBot-only buffer change.

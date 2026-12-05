@@ -1,0 +1,13 @@
+[
+ {"name":"EURUSD","base":"EUR","quote":"USD","sl":1.08,"digits":5,"pip":0.0001,"buffer":1,"buy":1.0799,"sell":1.0801},
+ {"name":"GBPUSD.raw","base":"GBP","quote":"USD","sl":1.25,"digits":5,"pip":0.0001,"buffer":1,"buy":1.2499,"sell":1.2501},
+ {"name":"USDJPY","base":"USD","quote":"JPY","sl":150,"digits":3,"pip":0.01,"buffer":1,"buy":149.99,"sell":150.01},
+ {"name":"EURJPYm","base":"EUR","quote":"JPY","sl":160,"digits":3,"pip":0.01,"buffer":1,"buy":159.99,"sell":160.01},
+ {"name":"XAUUSD","base":"XAU","quote":"USD","sl":3500,"digits":2,"pip":0.1,"buffer":5,"buy":3499.5,"sell":3500.5},
+ {"name":"XAUUSD.raw","base":"XAU","quote":"USD","sl":3500,"digits":2,"pip":0.1,"buffer":5,"buy":3499.5,"sell":3500.5},
+ {"name":"XAUJPY","base":"XAU","quote":"JPY","sl":500000,"digits":2,"pip":10,"buffer":5,"buy":499950,"sell":500050},
+ {"name":"XAUJPYm","base":"XAU","quote":"JPY","sl":500000,"digits":2,"pip":10,"buffer":5,"buy":499950,"sell":500050},
+ {"name":"GOLD","base":"XAU","quote":"USD","sl":3500,"digits":2,"pip":0.1,"buffer":5,"buy":3499.5,"sell":3500.5},
+ {"name":"preXAUJPY.sfx","base":"XAU","quote":"JPY","sl":500000,"digits":2,"pip":10,"buffer":5,"buy":499950,"sell":500050},
+ {"name":"XAGUSD","base":"XAG","quote":"USD","sl":25,"digits":3,"pip":0.01,"buffer":1,"buy":24.99,"sell":25.01}
+]

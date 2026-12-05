@@ -18,3 +18,5 @@ jobs:
         with:
           dotnet-version: '8.0.x'
       - run: dotnet build cbot/WaqaarCloudRelay.csproj --configuration Release
+      - run: python tests/generate_buffer_checks.py
+      - run: dotnet run --project tests/cbot-buffer/BufferChecks.csproj --configuration Release -- tests/buffer-fixtures.json

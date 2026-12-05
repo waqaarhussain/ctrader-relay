@@ -8,3 +8,5 @@ config.json
 *.pem
 *.key
 *.sqlite3*
+
+tests/cbot-buffer/PolicyHost.generated.cs

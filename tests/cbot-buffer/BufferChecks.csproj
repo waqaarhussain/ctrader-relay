@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+<PropertyGroup><TargetFramework>net8.0</TargetFramework><OutputType>Exe</OutputType><ImplicitUsings>disable</ImplicitUsings><Nullable>disable</Nullable></PropertyGroup>
+<ItemGroup>
+<Reference Include="WaqaarCloudRelay"><HintPath>../../cbot/bin/Release/net6.0/WaqaarCloudRelay.dll</HintPath></Reference>
+<Reference Include="cAlgo.API"><HintPath>$(HOME)/.nuget/packages/ctrader.automate/1.0.21/lib/net6.0/cAlgo.API.dll</HintPath></Reference>
+</ItemGroup>
+</Project>
