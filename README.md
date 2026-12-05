@@ -2,7 +2,7 @@
 
 Ubuntu relay for Waqaar's Telegram copier running in cTrader Cloud. The cBot executes on cTrader Cloud; the small relay stays running on your VPS. No cTrader installation on Ubuntu is needed.
 
-Experimental cloud build **1.026**. Keep the working local v1.023 cBot as your fallback. Trading is disabled by default in the cloud build.
+Experimental cloud build **1.027**. Keep your previous cBot as a fallback. Trading is disabled by default in the cloud build.
 
 ## Install on Ubuntu
 
@@ -29,7 +29,7 @@ If another service already uses port 80, the installer keeps it running and asks
 
 ## Connect cTrader Cloud
 
-1. Download [Waqaar_cTrader_CLOUD_VPS_RELAY_v1_026.algo](cbot/Waqaar_cTrader_CLOUD_VPS_RELAY_v1_026.algo?raw=true) and open it in cTrader.
+1. Download [Waqaar_cTrader_CLOUD_VPS_RELAY_v1_027.algo](cbot/Waqaar_cTrader_CLOUD_VPS_RELAY_v1_027.algo?raw=true) and open it in cTrader.
 2. Choose **In the cloud**.
 3. Copy the **Relay URL** and **Relay access key** printed by the installer into the cBot inputs.
 4. Leave **Connection test only = Yes**, then start the bot.
@@ -51,7 +51,11 @@ Before enabling execution:
 
 Original trade settings are retained: pip sizes, money per pip, risk/commission sizing, TP handling, emergency SL buffer, symbol mapping, opposite positions, add-ons and TV SL moves. MARKET BUY, MARKET SELL, BUY LIMIT, SELL LIMIT and the original key-value/JSON/legacy message formats remain supported. The confirmation date/time line remains ignored.
 
-### SL buffers in version 1.026
+### Market execution in version 1.027
+
+Both cBots now submit ordinary `ExecuteMarketOrder` requests instead of market-range requests. Market entries have no slippage cap. `InpSlippagePoints` remains visible for preset compatibility but is ignored. Initial SL/TP, absolute protection adjustment and failure handling, position sizing, duplicate checks and BUY/SELL LIMIT behaviour are unchanged. Entries already beyond the signal SL/TP remain rejected. Actual fills can differ from sizing quotes and change realized risk. This is not yet a verified fix for the broker TechnicalError. MT5 remains v1.026. No Ubuntu relay update is required.
+
+### SL buffers introduced in version 1.026
 
 - `InpEmergencySlBufferPipsFxJpy`: **1 pip** by default.
 - `InpEmergencySlBufferPipsXau`: **5 pips** by default, including XAUJPY.

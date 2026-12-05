@@ -1,3 +1,11 @@
+# Validation, 5 December 2026, cBot release 1.027
+
+Both local and relay cBots compiled using .NET SDK 8.0.428 and cTrader.Automate 1.0.21 with zero warnings/errors. A source comparison verified only the market request, version strings and explanatory startup log changed in each cBot. Initial relative protections, absolute SL/TP adjustment and emergency-close handling are unchanged. MT5 v1.026 was not modified.
+
+All 21 relay/token-prompt tests and 60 buffer checks passed. Broker execution has not been verified for this release. Ordinary market execution is requested by the user; removal of the market range is not yet proven to resolve the observed TechnicalError. InpSlippagePoints is ignored by these cBots.
+
+## Previous split-buffer validation
+
 # Validation, 5 December 2026, release 1.026
 
 This release splits the emergency SL buffer into FX/JPY (default 1 configured pip) and XAU (default 5 configured pips), with XAUJPY using the XAU amount and its separate configured pip size. Broker metadata resolves the price unit before ordinary JPY rules. Other order, TP and sizing methods are unchanged.

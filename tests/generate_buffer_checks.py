@@ -2,7 +2,7 @@
 from pathlib import Path
 
 root = Path(__file__).resolve().parents[1]
-source = (root / 'cbot/Waqaar_cTrader_CLOUD_VPS_RELAY_v1_026.cs').read_text()
+source = (root / 'cbot/Waqaar_cTrader_CLOUD_VPS_RELAY_v1_027.cs').read_text()
 def method(signature):
     start = source.index(signature)
     line_end = source.index('\n', start)
