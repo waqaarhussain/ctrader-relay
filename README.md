@@ -21,7 +21,7 @@ Have these ready:
 - Your Telegram **reader bot token**.
 - Your dashboard **service-access token**, available under Manage Dashboard on your stats website.
 
-Token input is hidden. Both tokens stay in a private config on the VPS. The public source and downloadable cBot contain no saved tokens.
+The reader-token prompt shows its first four and last four characters while you type or paste, with the middle masked and a character count. Check the preview before pressing Enter. Backspace edits it; Ctrl+U clears it. Very short input stays fully masked. The dashboard token remains fully hidden. Both tokens stay in a private config on the VPS. The public source and downloadable cBot contain no saved tokens.
 
 If UFW is already active, the installer permits TCP 80 and 25345 without enabling/resetting the firewall. Also allow those two ports in your VPS provider's firewall if it has one. Port 80 must remain available for automatic certificate renewal.
 

@@ -12,3 +12,9 @@ This release splits the emergency SL buffer into FX/JPY (default 1 configured pi
 The relay predecessor was also checked for TLS authentication/reconnect, exclusive reader lease, durable state/claims, dashboard queuing/retry and private server-side credentials. Those transport and credential routes are unchanged by this release.
 
 No live trades, actual Telegram signals/notifications, public certificate issuance or installation on the user's VPS were performed. cTrader Cloud connectivity and live broker execution still require testing on the actual account. The running relay service does not need reinstalling for this cBot-only buffer change.
+
+## Installer reader-token preview
+
+The installer shows the first four and last four reader-token characters with the middle masked, while typing or pasting and before Enter. The cBots and their release numbers are unchanged.
+
+Six pseudo-terminal tests passed: live preview without exposing the whole token; short-input masking; bracketed paste without premature newline submission; Backspace/Ctrl+U and ignored arrow keys; cancellation with terminal restoration; and refusal to fall back to plaintext pipe input. No real credentials or network requests were used.
